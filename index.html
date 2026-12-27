@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>猫猫提醒</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" />
+<style>
+  :root{
+    --bg1:#fff7f4;
+    --bg2:#ffeef4;
+    --card:#fffdfb;
+    --ink:#5a4442;
+    --ink-soft:#8d7773;
+    --pink:#ff9ab5;
+    --pink-deep:#f4779a;
+    --pink-soft:#ffe3ec;
+    --cream:#fff1e3;
+    --line:#ffe0e8;
+    --cute:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --shadow:0 10px 24px -16px rgba(214,140,160,.55), 0 2px 0 #ffe6ee;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:var(--body);
+    background:
+      radial-gradient(900px 420px at 88% -6%, #ffe0ea 0%, rgba(255,224,234,0) 62%),
+      radial-gradient(760px 380px at 8% 2%, #fff0dd 0%, rgba(255,240,221,0) 60%),
+      linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* ===== 背景飘浮的小爪印 ===== */
+  .paws{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+  .paws span{
+    position:absolute;
+    font-size:22px;
+    color:#ffc9d8;
+    opacity:.55;
+    animation:float 9s ease-in-out infinite;
+  }
+  .paws span:nth-child(1){left:6%; top:16%; animation-delay:0s}
+  .paws span:nth-child(2){left:88%; top:12%; font-size:16px; animation-delay:1.4s}
+  .paws span:nth-child(3){left:14%; top:62%; font-size:18px; animation-delay:2.6s}
+  .paws span:nth-child(4){left:82%; top:70%; font-size:24px; animation-delay:.8s}
+  .paws span:nth-child(5){left:48%; top:88%; font-size:15px; animation-delay:3.4s}
+  .paws span:nth-child(6){left:70%; top:42%; font-size:14px; animation-delay:2.1s}
+  @keyframes float{
+    0%,100%{transform:translateY(0) rotate(-6deg)}
+    50%{transform:translateY(-14px) rotate(8deg)}
+  }
+
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:760px;
+    margin:0 auto;
+    padding:34px 18px 60px;
+  }
+
+  /* ===== 头部 ===== */
+  .hero{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:26px;
+  }
+  .hero-cat{
+    flex:0 0 clamp(120px,30vw,190px);
+    width:clamp(120px,30vw,190px);
+    
+    animation:sway 5.5s ease-in-out infinite;
+    filter:drop-shadow(0 10px 16px rgba(214,140,160,.22));
+    user-select:none;
+    -webkit-user-drag:none;
+  }
+  @keyframes sway{
+    0%,100%{transform:translateY(0) rotate(-1.5deg)}
+    50%{transform:translateY(-10px) rotate(1.5deg)}
+  }
+  .hero-txt{flex:1 1 auto; min-width:0}
+  h1{
+    margin:0;
+    font-family:var(--cute);
+    font-size:clamp(30px,7vw,44px);
+    font-weight:400;
+    letter-spacing:.02em;
+    color:var(--pink-deep);
+    text-shadow:0 2px 0 #fff, 0 4px 12px rgba(244,119,154,.18);
+    line-height:1.15;
+  }
+  h1 .deco{color:#ffb8cd}
+  .bubble{
+    position:relative;
+    display:inline-block;
+    margin-top:12px;
+    padding:9px 15px;
+    background:#fff;
+    border:2px dashed #ffc3d4;
+    border-radius:16px 16px 16px 4px;
+    font-family:var(--cute);
+    font-size:14.5px;
+    color:#7a5f5c;
+    box-shadow:0 6px 16px -12px rgba(214,140,160,.8);
+  }
+  .bubble::before{
+    content:"";
+    position:absolute;
+    left:-9px; bottom:10px;
+    width:12px; height:12px;
+    background:#fff;
+    border-left:2px dashed #ffc3d4;
+    border-bottom:2px dashed #ffc3d4;
+    transform:rotate(45deg);
+  }
+
+  /* ===== 清单 ===== */
+  .list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .row{
+    position:relative;
+    display:flex;
+    align-items:flex-start;
+    gap:13px;
+    padding:16px 18px 16px 16px;
+    background:var(--card);
+    border:1.5px solid var(--line);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    transition:transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+  }
+  .row:nth-child(odd){transform:rotate(-.25deg)}
+  .row:nth-child(even){transform:rotate(.25deg)}
+  .row:hover{
+    transform:translateY(-3px) rotate(0deg);
+    border-color:#ffc0d3;
+    box-shadow:0 16px 30px -18px rgba(214,140,160,.75), 0 2px 0 #ffe6ee;
+  }
+  /* 卡片右上角小猫耳 */
+  .row::after{
+    content:"";
+    position:absolute;
+    right:14px; top:-1.5px;
+    width:34px; height:16px;
+    background:
+      radial-gradient(circle at 2px 16px, transparent 0, transparent 100%);
+    pointer-events:none;
+  }
+
+  .num{
+    flex:0 0 34px;
+    width:34px; height:34px;
+    border-radius:50%;
+    display:grid; place-items:center;
+    background:var(--pink-soft);
+    border:1.5px solid #ffd3e0;
+    font-family:var(--cute);
+    font-size:15px;
+    color:var(--pink-deep);
+    line-height:1;
+    margin-top:1px;
+  }
+  .row:nth-child(3n+2) .num{background:var(--cream); border-color:#ffe2c4; color:#e79352}
+  .row:nth-child(3n) .num{background:#eaf5ff; border-color:#d6e8fb; color:#5e93c9}
+
+  .txt{flex:1 1 auto; min-width:0}
+  .t{
+    font-family:var(--cute);
+    font-size:17px;
+    line-height:1.5;
+    color:var(--ink);
+    letter-spacing:.01em;
+  }
+  .s{
+    margin-top:3px;
+    font-size:12.5px;
+    line-height:1.65;
+    color:var(--ink-soft);
+  }
+
+  /* ===== 结尾 ===== */
+  .footer{
+    margin-top:30px;
+    display:flex;
+    align-items:flex-end;
+    gap:8px;
+    justify-content:center;
+  }
+  .footer img{
+    width:clamp(96px,24vw,132px);
+    
+    animation:breathe 4.6s ease-in-out infinite;
+    filter:drop-shadow(0 8px 14px rgba(214,140,160,.2));
+    user-select:none;
+    -webkit-user-drag:none;
+  }
+  @keyframes breathe{
+    0%,100%{transform:scale(1)}
+    50%{transform:scale(1.035)}
+  }
+  .footer p{
+    margin:0 0 8px;
+    font-family:var(--cute);
+    font-size:14.5px;
+    color:#9a7f7b;
+    max-width:220px;
+    line-height:1.7;
+  }
+
+  @media (max-width:560px){
+    .wrap{padding:24px 14px 46px}
+    .hero{flex-direction:column; align-items:flex-start; gap:0}
+    .hero-cat{margin-left:-6px}
+    .row{padding:14px 14px 14px 13px; border-radius:18px}
+    .t{font-size:16px}
+    .footer{flex-direction:column; align-items:center; gap:2px}
+    .footer p{margin:0; text-align:center; max-width:260px}
+  }
+  /* ===== 3D 小猫（可拖、可点） ===== */
+  .cat3d{
+    position:fixed;
+    right:20px; bottom:20px;
+    width:172px;
+    z-index:70;
+    cursor:grab;
+    touch-action:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  /* 五个视角叠在一起，切帧就成了真转身 */
+  .cat3d-frames{
+    position:relative;
+    width:100%;
+    aspect-ratio:1 / 1;
+    animation:catIdle 3.6s ease-in-out infinite;
+    transform-origin:50% 92%;
+    filter:drop-shadow(0 12px 16px rgba(190,120,110,.28));
+  }
+  .cat3d-frames img{
+    position:absolute; left:0; top:0;
+    width:100%; height:100%;
+    object-fit:contain;
+    opacity:0;
+    transition:opacity .06s linear;
+    pointer-events:none;
+    -webkit-user-drag:none;
+  }
+  .cat3d-frames img.on{opacity:1}
+  .cat3d-frames img.flip{transform:scaleX(-1)}
+  @keyframes catIdle{
+    0%,100%{transform:translateY(0) scale(1)}
+    50%{transform:translateY(-6px) scale(1.015)}
+  }
+  .cat3d.dragging{cursor:grabbing}
+  .cat3d.dragging .cat3d-frames{animation:none; transform:scale(1.04) rotate(-3deg)}
+  .cat3d.pop .cat3d-frames{animation:catPop .55s ease}
+  @keyframes catPop{
+    0%{transform:scale(1)}
+    28%{transform:scale(1.16,.86) translateY(4px)}
+    52%{transform:scale(.92,1.1) translateY(-10px)}
+    76%{transform:scale(1.05,.97) translateY(0)}
+    100%{transform:scale(1)}
+  }
+  /* 转身时身体轻轻起伏一下 */
+  .cat3d.turning .cat3d-frames{animation:catTurnBob .88s ease-in-out}
+  @keyframes catTurnBob{
+    0%,100%{transform:translateY(0) scale(1)}
+    25%{transform:translateY(-5px) scale(.99,1.012)}
+    50%{transform:translateY(-2px) scale(1.01)}
+    75%{transform:translateY(-5px) scale(.99,1.012)}
+  }
+  .cat3d-bubble{
+    position:absolute;
+    left:50%; bottom:calc(100% - 10px);
+    transform:translate(-50%,6px) scale(.92);
+    background:#fff;
+    border:2px dashed #ffc3d4;
+    border-radius:14px;
+    padding:7px 12px;
+    font-family:var(--cute);
+    font-size:13px;
+    color:#7a5f5c;
+    white-space:nowrap;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .18s ease, transform .2s ease;
+    box-shadow:0 10px 20px -14px rgba(214,140,160,.95);
+  }
+  .cat3d-bubble.show{opacity:1; transform:translate(-50%,0) scale(1)}
+  .cat3d-bubble.below{bottom:auto; top:calc(100% - 10px)}
+  .cat3d-hint{
+    position:absolute;
+    left:50%; top:calc(100% - 2px);
+    transform:translateX(-50%);
+    font-family:var(--cute);
+    font-size:11.5px;
+    color:#b1918c;
+    white-space:nowrap;
+    background:#fff8f6;
+    border-radius:999px;
+    padding:3px 9px;
+    border:1px dashed #ffd9c9;
+    transition:opacity .3s ease;
+  }
+  .cat3d-hint.gone{opacity:0}
+  @media (max-width:560px){
+    .cat3d{width:128px; right:12px; bottom:14px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="paws" aria-hidden="true">
+  <span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span><span>🐾</span>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== 头部 ===== -->
+  <header class="hero">
+    <img class="hero-cat" src="assets/cat/cat-hero.png" alt="一只戴着毛线帽、围着围巾的橘猫" />
+    <div class="hero-txt">
+      <h1>猫猫提醒<span class="deco"> ฅ</span></h1>
+      <div class="bubble">喵～这些事，猫猫陪你一起记着</div>
+    </div>
+  </header>
+
+  <!-- ===== 清单 ===== -->
+  <main class="list">
+
+    <div class="row">
+      <div class="num">01</div>
+      <div class="txt">
+        <div class="t">随手记录的习惯</div>
+        <div class="s">想到就写下来，别指望记性</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">02</div>
+      <div class="txt">
+        <div class="t">存钱</div>
+        <div class="s">手里有粮，遇事不慌</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">03</div>
+      <div class="txt">
+        <div class="t">费曼式输出</div>
+        <div class="s">以教代学，讲不清楚就是没真懂</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">04</div>
+      <div class="txt">
+        <div class="t">课题分离</div>
+        <div class="s">分清自己的事，和别人的事</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">05</div>
+      <div class="txt">
+        <div class="t">延迟反应</div>
+        <div class="s">先停 3 秒，再开口回答</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">06</div>
+      <div class="txt">
+        <div class="t">信息断舍离</div>
+        <div class="s">管住眼睛和耳朵，少看少听没用的</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">07</div>
+      <div class="txt">
+        <div class="t">学会拒绝</div>
+        <div class="s">不是非做不可的事，一律说不</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">08</div>
+      <div class="txt">
+        <div class="t">寻找杠杆</div>
+        <div class="s">学会借力，别只靠自己熬时间</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">09</div>
+      <div class="txt">
+        <div class="t">第一性原理</div>
+        <div class="s">追问到本质那一层，别照抄答案</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">10</div>
+      <div class="txt">
+        <div class="t">区分事实和观点</div>
+        <div class="s">先分清哪句是事实，哪句是看法</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">11</div>
+      <div class="txt">
+        <div class="t">财富不靠体力</div>
+        <div class="s">用头脑，靠你创造出来的东西</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="num">12</div>
+      <div class="txt">
+        <div class="t">技能变现为真实金钱</div>
+        <div class="s">会的东西，要换成钱</div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== 结尾 ===== -->
+  <div class="footer">
+    <p>记不住也没关系，猫猫明天再提醒你一次。</p>
+  </div>
+
+</div>
+
+<!-- ===== 小猫：可拖动、可点击、会自己转身和鼓励你 ===== -->
+<div class="cat3d" id="cat3d" role="button" tabindex="0" aria-label="点一下，小猫会转身">
+  <div class="cat3d-bubble" id="cat3dBubble"></div>
+  <div class="cat3d-frames" id="cat3dFrames">
+    <img class="f0 on" src="assets/cat/f0.png" alt="一只戴毛线帽、捧着热饮的橘猫" draggable="false" />
+    <img class="f1" src="assets/cat/f1.png" alt="" draggable="false" />
+    <img class="f2" src="assets/cat/f2.png" alt="" draggable="false" />
+    <img class="f3" src="assets/cat/f3.png" alt="" draggable="false" />
+    <img class="f4" src="assets/cat/f4.png" alt="" draggable="false" />
+  </div>
+  <span class="cat3d-hint" id="cat3dHint">拖我 · 点我</span>
+</div>
+
+<script>
+/* ================= 小猫：拖动 + 点击 + 自己转圈 + 主动鼓励 ================= */
+(function () {
+  var box = document.getElementById('cat3d');
+  var bubble = document.getElementById('cat3dBubble');
+  var hint = document.getElementById('cat3dHint');
+  if (!box) return;
+
+  /* 点它时说的话 */
+  var LINES = ['喵～', '摸摸头', '别捏我脸啦', '陪我玩一会儿', '呼噜呼噜～', '再点我就转圈圈'];
+
+  /* 它主动说的话：鼓励为主，偶尔提醒一条 */
+  var ENCOURAGE = [
+    '今天已经做得很好啦',
+    '别急，慢慢来也可以',
+    '学得慢也没关系，你在往前走',
+    '累了就歇一会儿，我不催你',
+    '喵～我一直在这儿',
+    '你今天有好好照顾自己吗',
+    '第 1 条：想到就写下来吧',
+    '第 2 条：存钱，手里有粮～',
+    '第 4 条：别人的事，还给他自己',
+    '第 5 条：先停 3 秒再开口',
+    '第 7 条：不是非做不可的，可以说不',
+    '第 10 条：先分清事实和看法',
+    '第 11 条：用脑子，别只出力气'
+  ];
+
+  var dragging = false, moved = false, ox = 0, oy = 0, startX = 0, startY = 0;
+  var bubbleTimer = null, idleTimer = null, lastLine = '';
+
+  /* 转身顺序：正面 → 45° → 正侧 → 135° → 背面 → 另一侧（镜像）→ 回到正面 */
+  var frames = box.querySelectorAll('.cat3d-frames img');
+  var SEQ = [
+    [0, false], [1, false], [2, false], [3, false], [4, false],
+    [3, true], [2, true], [1, true]
+  ];
+  var turnTimer = null, turnIdx = 0;
+
+  function setFrame(i, flip) {
+    for (var k = 0; k < frames.length; k++) {
+      frames[k].classList.toggle('on', k === i);
+      frames[k].classList.toggle('flip', !!(k === i && flip));
+    }
+  }
+  setFrame(0, false);
+
+  function stopTurn() {
+    if (turnTimer) { clearInterval(turnTimer); turnTimer = null; }
+    box.classList.remove('turning');
+    setFrame(0, false);
+  }
+
+  function turn() {
+    if (turnTimer) { clearInterval(turnTimer); turnTimer = null; }
+    box.classList.remove('turning');
+    void box.offsetWidth;
+    setFrame(0, false);
+    box.classList.add('turning');
+    turnIdx = 0;
+    turnTimer = setInterval(function () {
+      turnIdx++;
+      if (turnIdx >= SEQ.length) {
+        clearInterval(turnTimer); turnTimer = null;
+        box.classList.remove('turning');
+        setFrame(0, false);
+        return;
+      }
+      setFrame(SEQ[turnIdx][0], SEQ[turnIdx][1]);
+    }, 108);
+  }
+
+  function popNow() {
+    box.classList.remove('pop');
+    void box.offsetWidth;
+    box.classList.add('pop');
+  }
+
+  function pick(arr) {
+    if (arr.length === 1) return arr[0];
+    var v = arr[Math.floor(Math.random() * arr.length)];
+    if (v === lastLine) return pick(arr);
+    lastLine = v;
+    return v;
+  }
+
+  function place(x, y) {
+    var w = box.offsetWidth, h = box.offsetHeight;
+    x = Math.max(4, Math.min(window.innerWidth - w - 4, x));
+    y = Math.max(4, Math.min(window.innerHeight - h - 4, y));
+    box.style.left = x + 'px';
+    box.style.top = y + 'px';
+    box.style.right = 'auto';
+    box.style.bottom = 'auto';
+  }
+
+  function say(text, hold) {
+    bubble.textContent = text;
+    var r = box.getBoundingClientRect();
+    bubble.classList.toggle('below', r.top < 96);
+    bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(function () { bubble.classList.remove('show'); }, hold || 1800);
+  }
+
+  function motion(kind) {
+    box.classList.remove('pop');
+    if (kind === 'turn') turn();
+    else popNow();
+  }
+
+  box.addEventListener('pointerdown', function (e) {
+    dragging = true; moved = false;
+    startX = e.clientX; startY = e.clientY;
+    var r = box.getBoundingClientRect();
+    ox = e.clientX - r.left; oy = e.clientY - r.top;
+    box.classList.add('dragging');
+    stopTurn();
+    try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    if (hint) hint.classList.add('gone');
+  });
+
+  box.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) moved = true;
+    place(e.clientX - ox, e.clientY - oy);
+  });
+
+  function endDrag(e) {
+    if (!dragging) return;
+    dragging = false;
+    box.classList.remove('dragging');
+    if (e && e.pointerId !== undefined) {
+      try { box.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    if (!moved) react();
+  }
+  box.addEventListener('pointerup', endDrag);
+  box.addEventListener('pointercancel', endDrag);
+
+  box.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); react(); }
+  });
+
+  function react() {
+    if (hint) hint.classList.add('gone');
+    motion(Math.random() < 0.6 ? 'turn' : 'pop');
+    say(pick(LINES), 1600);
+    scheduleIdle();
+  }
+
+  box.addEventListener('animationend', function (e) {
+    if (e.animationName === 'catPop') box.classList.remove('pop');
+  });
+
+  /* 自己玩：隔一阵转个圈，说一句鼓励的话 */
+  function scheduleIdle() {
+    clearTimeout(idleTimer);
+    var gap = 11000 + Math.random() * 12000;   /* 11 ~ 23 秒一次 */
+    idleTimer = setTimeout(function () {
+      if (!dragging) {
+        motion(Math.random() < 0.6 ? 'turn' : 'pop');
+        say(pick(ENCOURAGE), 2600);
+      }
+      scheduleIdle();
+    }, gap);
+  }
+
+  /* 一进来先打个招呼 */
+  setTimeout(function () {
+    popNow();
+    say('喵～今天也要好好过哦', 2400);
+  }, 1800);
+
+  if (hint) setTimeout(function () { hint.classList.add('gone'); }, 7000);
+  scheduleIdle();
+})();
+</script>
+</body>
+</html>
